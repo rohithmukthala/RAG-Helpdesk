@@ -1,0 +1,51 @@
+# Environment & secrets
+.env
+*.env
+.env.local
+.env.production
+
+# Excluded project files
+Claude.md
+CLAUDE.md
+Ragheldeskprompt.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+env/
+
+# Vector database (generated data)
+chroma_store/
+
+# PDF uploads (user data)
+pdfs/
+
+# Node.js
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/.env.production
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user

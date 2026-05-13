@@ -1,0 +1,137 @@
+{
+  "name": "RAG Helpdesk Escalation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "helpdesk-escalate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "helpdesk-escalate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1e2d3c4-b5a6-7890-cdef-ab1234567891",
+              "name": "ticket_id",
+              "value": "={{ \"TICKET-\" + $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "f1e2d3c4-b5a6-7890-cdef-ab1234567892",
+              "name": "status",
+              "value": "created",
+              "type": "string"
+            },
+            {
+              "id": "f1e2d3c4-b5a6-7890-cdef-ab1234567893",
+              "name": "title",
+              "value": "={{ $json.body.query }}",
+              "type": "string"
+            },
+            {
+              "id": "f1e2d3c4-b5a6-7890-cdef-ab1234567894",
+              "name": "description",
+              "value": "={{ \"Query: \" + $json.body.query + \"\\n\\nAI Response: \" + $json.body.answer }}",
+              "type": "string"
+            },
+            {
+              "id": "f1e2d3c4-b5a6-7890-cdef-ab1234567895",
+              "name": "user_id",
+              "value": "={{ $json.body.user_id ?? \"anonymous\" }}",
+              "type": "string"
+            },
+            {
+              "id": "f1e2d3c4-b5a6-7890-cdef-ab1234567896",
+              "name": "timestamp",
+              "value": "={{ $json.body.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "name": "Format Ticket",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ticket_id: $json.ticket_id, status: $json.status }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "content": "## RAG Helpdesk Escalation\n\n**Triggered when:** FastAPI backend sets `needs_escalation: true`\n\n**Payload received:**\n```json\n{\n  \"query\": \"user's question\",\n  \"answer\": \"AI's best attempt\",\n  \"user_id\": \"optional\",\n  \"timestamp\": \"ISO date\"\n}\n```\n\n**Returns to FastAPI:**\n```json\n{ \"ticket_id\": \"TICKET-...\", \"status\": \"created\" }\n```\n\n**Extend this workflow** by adding nodes between *Format Ticket* and *Respond to Webhook*:\n- **Email** → send to support@yourcompany.com\n- **Slack** → post to #support-escalations\n- **Jira** → create issue in your project\n- **HTTP Request** → call any ticketing REST API",
+        "height": 380,
+        "width": 340,
+        "color": 7
+      },
+      "id": "d4e5f6a7-b8c9-0123-defa-234567890123",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1000, 200]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Ticket": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "rag-helpdesk"
+  },
+  "tags": [
+    {
+      "createdAt": "2026-05-09T00:00:00.000Z",
+      "updatedAt": "2026-05-09T00:00:00.000Z",
+      "id": "tag-rag-helpdesk",
+      "name": "helpdesk"
+    }
+  ]
+}
